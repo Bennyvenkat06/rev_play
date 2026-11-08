@@ -1,4 +1,55 @@
-node_modules
- 
-# Playwright CLI output (may contain credentials)
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Production build output
+dist/
+dist-ssr/
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Agent config that may hold API keys
+.agents/mcp_config.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Test & automation artifacts
+.playwright/
 .playwright-cli/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Python caches & virtual environments (for skill scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# TypeScript build info cache
+*.tsbuildinfo
