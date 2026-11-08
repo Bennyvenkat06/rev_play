@@ -291,18 +291,17 @@ export const App: React.FC = () => {
     }
   };
 
+  const isChallengeMode = (currentView === 'theory' && theoryMode === 'challenge') || (currentView === 'laboratory' && labMode === 'challenge');
+
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans antialiased arcade-grid selection:bg-cyan-500 selection:text-black relative overflow-x-clip">
+    <div 
+      data-mode={isChallengeMode ? 'challenge' : 'practice'}
+      className="min-h-screen bg-background text-text flex flex-col font-sans antialiased selection:bg-primary selection:text-white relative overflow-x-clip"
+    >
       {/* First-Visit Cinematic Intro Overlay */}
       {showIntro && (
         <CinematicIntro onComplete={handleIntroComplete} />
       )}
-
-      {/* Subtle Floating Gradient Ambient Orbs */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-12 left-0 sm:-left-20 w-60 sm:w-96 h-60 sm:h-96 bg-cyan-600/10 rounded-full blur-3xl floating-orb-1" />
-        <div className="absolute bottom-12 right-0 sm:-right-20 w-60 sm:w-96 h-60 sm:h-96 bg-indigo-600/10 rounded-full blur-3xl floating-orb-2" />
-      </div>
 
       {/* Top HUD Navigation */}
       <Navbar

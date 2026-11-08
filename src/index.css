@@ -2,12 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Design Tokens from AGENTS.md (RGB format for Tailwind opacity support) */
+  --color-background: 7 10 18;      /* #070A12 */
+  --color-surface: 13 19 32;        /* #0D1320 */
+  --color-line: 39 51 75;           /* #27334B */
+  --color-text: 244 246 252;        /* #F4F6FC */
+  --color-muted: 143 157 180;       /* #8F9DB4 */
+  --color-primary: 76 132 255;      /* #4C84FF (actions) */
+  --color-brand: 155 109 255;       /* #9B6DFF (brand / XP) */
+  --color-progress: 84 224 226;     /* #54E0E2 (progress) */
+  --color-correct: 91 224 160;      /* #5BE0A0 (correct) */
+  --color-wrong: 255 125 115;       /* #FF7D73 (wrong) */
+  --color-reward: 196 243 107;      /* #C4F36B (reward) */
+
+  /* Hex representations */
+  --hex-background: #070A12;
+  --hex-surface: #0D1320;
+  --hex-line: #27334B;
+  --hex-text: #F4F6FC;
+  --hex-muted: #8F9DB4;
+  --hex-primary: #4C84FF;
+  --hex-brand: #9B6DFF;
+  --hex-progress: #54E0E2;
+  --hex-correct: #5BE0A0;
+  --hex-wrong: #FF7D73;
+  --hex-reward: #C4F36B;
+}
+
+[data-mode="challenge"] {
+  /* Challenge mode: switches primary action to brand violet (#9B6DFF) and uses denser layout */
+  --color-primary: 155 109 255;
+  --hex-primary: #9B6DFF;
+}
+
 @layer base {
   body {
-    background-color: #07090e;
-    color: #e2e8f0;
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-text));
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
   code, pre, .font-mono {
@@ -26,53 +62,22 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0d16;
+  background: rgb(var(--color-surface));
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+  background: rgb(var(--color-line));
+  border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #06b6d4;
+  background: rgb(var(--color-primary));
 }
 
-/* Glowing text and borders */
-.glow-cyan {
-  box-shadow: 0 0 16px rgba(6, 182, 212, 0.35);
+/* Single glowing element support per screen (AGENTS.md rule: one glow per screen) */
+.glow-primary {
+  box-shadow: 0 0 20px rgba(76, 132, 255, 0.45);
 }
-.glow-neon {
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
-}
-.glow-purple {
-  box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
-}
-.text-glow-cyan {
-  text-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
-}
-
-/* Subtle arcade background grid */
-.arcade-grid {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-}
-
-/* Floating Gradient Orbs */
-@keyframes floatOrb1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(40px, -30px) scale(1.08); }
-}
-@keyframes floatOrb2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-35px, 25px) scale(1.1); }
-}
-
-.floating-orb-1 {
-  animation: floatOrb1 18s ease-in-out infinite;
-}
-.floating-orb-2 {
-  animation: floatOrb2 22s ease-in-out infinite;
+[data-mode="challenge"] .glow-primary {
+  box-shadow: 0 0 20px rgba(155, 109, 255, 0.45);
 }
 
 /* Micro-interaction: Card Lift */
@@ -80,21 +85,8 @@
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
 }
 .card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.7);
-}
-
-/* Subtle Pulsing Animations */
-@keyframes neonPulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 24px rgba(6, 182, 212, 0.65);
-  }
-}
-.animate-neon-pulse {
-  animation: neonPulseGlow 3s ease-in-out infinite;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 /* ========================================================================= */
@@ -260,15 +252,12 @@
   animation: introSweepPass 0.65s ease-in-out 0.05s 1 both;
 }
 
-/* Reduced motion preference compliance (scoped to avoid blanking out the intro sequence) */
+/* Reduced motion preference compliance */
 @media (prefers-reduced-motion: reduce) {
   *:not(.revplay-cinematic-intro, .revplay-cinematic-intro *) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .floating-orb-1, .floating-orb-2 {
-    animation: none !important;
   }
 }
