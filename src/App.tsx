@@ -326,6 +326,7 @@ export const App: React.FC = () => {
                 progress={progress}
                 onNavigate={(v, sub) => handleNavigate(v, sub)}
                 onPlayGame={handlePlayGame}
+                isIntroActive={showIntro}
               />
             )}
 

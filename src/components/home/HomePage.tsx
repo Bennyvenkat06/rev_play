@@ -4,6 +4,8 @@ import { GameDefinition } from '../../types/games';
 import { GAMES_REGISTRY } from '../../data/gamesRegistry';
 import { soundManager } from '../../utils/sound';
 import { NavViewMode } from '../layout/Navbar';
+import { HeroBackground } from './HeroBackground';
+import { HeroHeadline } from './HeroHeadline';
 import { 
   Gamepad2, 
   ArrowRight, 
@@ -28,13 +30,18 @@ interface HomePageProps {
   progress: UserProgress;
   onNavigate: (view: NavViewMode, subMode?: 'practice' | 'challenge') => void;
   onPlayGame: (gameId: string) => void;
+  isIntroActive?: boolean;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   progress,
   onNavigate,
   onPlayGame,
+  isIntroActive = false,
 }) => {
+  // Real-time pointer position ref for the hero anti-gravity canvas background
+  const pointerPosRef = React.useRef({ x: 0, y: 0, active: false, moved: false });
+
   // Determine actual next or resume mission based on genuine progress
   const allGameIds = Object.keys(GAMES_REGISTRY);
   const completedCount = Object.keys(progress.completedGames).length;
@@ -114,112 +121,136 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="space-y-16 pb-16">
       {/* ================================================================= */}
-      {/* SECTION 1: HERO SECTION */}
+      {/* SECTION 1: HERO SECTION WITH BORDERLESS SEAMLESS ANIMATED FIELD  */}
       {/* ================================================================= */}
-      <section className="relative pt-6 sm:pt-12 text-center max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
-        {/* Course Badge (single JNTUH R25 label on page) */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-line text-xs font-mono text-primary shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span>JNTUH R25 C Syllabus Gaming Platform</span>
+      <section 
+        className="relative text-center -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 space-y-8 animate-in fade-in duration-500 py-10 sm:py-16 lg:py-20 min-h-[580px] sm:min-h-[640px] lg:min-h-[720px] flex flex-col justify-center items-center"
+        style={{ touchAction: 'pan-y' }}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          pointerPosRef.current = {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            active: true,
+            moved: true
+          };
+        }}
+        onPointerLeave={() => {
+          pointerPosRef.current.active = false;
+        }}
+        onPointerDown={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          pointerPosRef.current = {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            active: true,
+            moved: true
+          };
+        }}
+      >
+        {/* Full-bleed continuous animated anti-gravity particle canvas background */}
+        <HeroBackground pointerPosRef={pointerPosRef} />
+
+        {/* Foreground Content */}
+        <div className="relative z-10 space-y-8">
+          {/* Course Badge (single JNTUH R25 label on page) */}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/90 border border-line text-xs font-mono text-primary shadow-sm backdrop-blur-sm">
+              <span className="w-2 h-2 rounded-full bg-primary" />
+              <span>JNTUH R25 C Syllabus Gaming Platform</span>
+            </div>
           </div>
-        </div>
 
-        {/* Main Headline (At most one gradient headline per page) */}
-        <div className="space-y-4">
-          <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black text-text font-display tracking-tight leading-[1.08]">
-            Think in Code. <br />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary to-brand">
-              Play the Logic.
-            </span>
-          </h1>
+          {/* Animated Typing Headline */}
+          <HeroHeadline isIntroActive={isIntroActive} />
 
+          {/* Narrative Subtitle */}
           <p className="text-sm sm:text-base text-muted max-w-2xl mx-auto font-sans leading-relaxed px-2">
             Explore C programming through interactive challenges, animated execution, hands-on experiments and meaningful revision.
           </p>
-        </div>
 
-        {/* Primary and Secondary CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-          {/* Primary CTA: Only glowing element on the screen */}
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              onPlayGame(targetMission.id);
-            }}
-            className="w-full sm:w-auto px-8 py-4 rounded-md bg-primary hover:bg-primary/90 text-background font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xl active:scale-95 glow-primary flex items-center justify-center gap-3 group"
-          >
-            <Play className="w-4 h-4 fill-background text-background" />
-            <span>{isResuming ? 'Continue Your Journey' : completedCount === 0 ? 'Start Your Journey' : 'Continue Your Journey'}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-          </button>
+          {/* Primary and Secondary CTA Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            {/* Primary CTA: Only glowing element on the screen */}
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                onPlayGame(targetMission.id);
+              }}
+              className="w-full sm:w-auto px-8 py-4 rounded-md bg-primary hover:bg-primary/90 text-background font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-xl active:scale-95 glow-primary flex items-center justify-center gap-3 group"
+            >
+              <Play className="w-4 h-4 fill-background text-background" />
+              <span>{isResuming ? 'Continue Your Journey' : completedCount === 0 ? 'Start Your Journey' : 'Continue Your Journey'}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
 
-          {/* Secondary CTA */}
-          <button
-            onClick={() => {
-              soundManager.playClick();
-              onNavigate('theory', 'practice');
-            }}
-            className="w-full sm:w-auto px-7 py-4 rounded-md bg-surface hover:bg-surface/80 border border-line hover:border-primary/40 text-text font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
-          >
-            <Compass className="w-4 h-4 text-primary" />
-            <span>Explore Theory Platform</span>
-          </button>
-        </div>
+            {/* Secondary CTA */}
+            <button
+              onClick={() => {
+                soundManager.playClick();
+                onNavigate('theory', 'practice');
+              }}
+              className="w-full sm:w-auto px-7 py-4 rounded-md bg-surface/90 hover:bg-surface border border-line hover:border-primary/40 text-text font-bold text-xs sm:text-sm uppercase tracking-wider transition-all shadow-md active:scale-95 backdrop-blur-sm flex items-center justify-center gap-2"
+            >
+              <Compass className="w-4 h-4 text-primary" />
+              <span>Explore Theory Platform</span>
+            </button>
+          </div>
 
-        {/* Honest Progress Subtitle */}
-        <div className="text-xs font-mono text-muted flex items-center justify-center gap-2 flex-wrap">
-          <span>Next mission:</span>
-          <span className="font-bold text-progress underline underline-offset-4 decoration-progress/50">
-            {targetMission.title} ({targetMission.badge})
-          </span>
-          <span className="text-line">•</span>
-          <span className="text-reward font-semibold">+{targetMission.xpReward} XP</span>
-        </div>
+          {/* Honest Progress Subtitle */}
+          <div className="text-xs font-mono text-muted flex items-center justify-center gap-2 flex-wrap">
+            <span>Next mission:</span>
+            <span className="font-bold text-progress underline underline-offset-4 decoration-progress/50">
+              {targetMission.title} ({targetMission.badge})
+            </span>
+            <span className="text-line">•</span>
+            <span className="text-reward font-semibold">+{targetMission.xpReward} XP</span>
+          </div>
 
-        {/* Hero Visual Banner: Code-to-Logic Assembly preview */}
-        <div className="relative pt-6 max-w-2xl mx-auto">
-          <div className="p-4 sm:p-5 rounded-md bg-surface border border-line text-left shadow-xl relative overflow-hidden">
-            <div className="flex items-center justify-between pb-3 border-b border-line text-xs font-mono text-muted">
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-wrong" />
-                <div className="w-2.5 h-2.5 rounded-full bg-reward" />
-                <div className="w-2.5 h-2.5 rounded-full bg-correct" />
-                <span className="ml-2 font-bold text-text">revplay_core.c</span>
-              </div>
-              <span className="text-progress font-semibold hidden sm:inline">Active Execution Pipeline</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 font-mono text-xs">
-              {/* Code snippet side */}
-              <div className="space-y-1 text-text bg-background p-3 rounded-sm border border-line leading-relaxed">
-                <div className="text-muted">// 1. Algorithmic Source</div>
-                <div><span className="text-brand">int</span> x = <span className="text-reward">1</span>, y = <span className="text-reward">0</span>;</div>
-                <div className="bg-primary/10 text-primary px-1.5 py-0.5 rounded-sm border border-primary/30">
-                  <span className="text-brand">if</span> (x || ++y) &#123;
+          {/* Hero Visual Banner: Code-to-Logic Assembly preview */}
+          <div className="relative pt-6 max-w-2xl mx-auto">
+            <div className="p-4 sm:p-5 rounded-md bg-surface/95 border border-line text-left shadow-xl relative overflow-hidden backdrop-blur-sm">
+              <div className="flex items-center justify-between pb-3 border-b border-line text-xs font-mono text-muted">
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-wrong" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-reward" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-correct" />
+                  <span className="ml-2 font-bold text-text">revplay_core.c</span>
                 </div>
-                <div className="pl-4 text-correct">printf("Branch 1: y=%d", y);</div>
-                <div>&#125;</div>
+                <span className="text-progress font-semibold hidden sm:inline">Active Execution Pipeline</span>
               </div>
 
-              {/* Execution transformation side */}
-              <div className="space-y-2 bg-background p-3 rounded-sm border border-line flex flex-col justify-between">
-                <div>
-                  <div className="text-muted text-xs mb-1.5">// 2. Dynamic Memory & Logic</div>
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded-sm bg-surface text-text">x = 1 (TRUE)</span>
-                    <span className="text-primary font-bold">→</span>
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded-sm bg-correct/10 border border-correct/30 text-correct">
-                      Short-circuit: ++y skipped
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 font-mono text-xs">
+                {/* Code snippet side */}
+                <div className="space-y-1 text-text bg-background p-3 rounded-sm border border-line leading-relaxed">
+                  <div className="text-muted">// 1. Algorithmic Source</div>
+                  <div><span className="text-brand">int</span> x = <span className="text-reward">1</span>, y = <span className="text-reward">0</span>;</div>
+                  <div className="bg-primary/10 text-primary px-1.5 py-0.5 rounded-sm border border-primary/30">
+                    <span className="text-brand">if</span> (x || ++y) &#123;
+                  </div>
+                  <div className="pl-4 text-correct">printf("Branch 1: y=%d", y);</div>
+                  <div>&#125;</div>
+                </div>
+
+                {/* Execution transformation side */}
+                <div className="space-y-2 bg-background p-3 rounded-sm border border-line flex flex-col justify-between">
+                  <div>
+                    <div className="text-muted text-xs mb-1.5">// 2. Dynamic Memory & Logic</div>
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+                      <span className="px-1.5 sm:px-2 py-0.5 rounded-sm bg-surface text-text">x = 1 (TRUE)</span>
+                      <span className="text-primary font-bold">→</span>
+                      <span className="px-1.5 sm:px-2 py-0.5 rounded-sm bg-correct/10 border border-correct/30 text-correct">
+                        Short-circuit: ++y skipped
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-line flex items-center justify-between text-xs">
+                    <span className="text-muted">Output:</span>
+                    <span className="font-bold text-text bg-surface px-2 py-0.5 rounded-sm border border-line">
+                      Branch 1: y=0
                     </span>
                   </div>
-                </div>
-
-                <div className="pt-2 border-t border-line flex items-center justify-between text-xs">
-                  <span className="text-muted">Output:</span>
-                  <span className="font-bold text-text bg-surface px-2 py-0.5 rounded-sm border border-line">
-                    Branch 1: y=0
-                  </span>
                 </div>
               </div>
             </div>

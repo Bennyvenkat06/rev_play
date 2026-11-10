@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { UserProgress } from '../../types/progress';
 import { soundManager } from '../../utils/sound';
 import { 
@@ -34,22 +34,39 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSoundToggle
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null;
+
+    const updateProgress = () => {
       const scrollY = window.scrollY;
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        const pct = Math.min(100, Math.max(0, (scrollY / totalScroll) * 100));
-        setScrollProgress(pct);
-      } else {
-        setScrollProgress(0);
+      const progress = totalScroll > 0 ? Math.min(1, Math.max(0, scrollY / totalScroll)) : 0;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+      rafId = null;
+    };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateProgress);
       }
     };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    updateProgress();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   // Course codes live inside region/lab pages, not in main navigation
@@ -148,10 +165,15 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Website-Wide 2px Scroll Progress Bar */}
-      <div className="absolute bottom-0 left-0 w-full h-[2px] bg-transparent pointer-events-none">
+      <div 
+        className="absolute bottom-0 left-0 w-full h-[2px] bg-transparent pointer-events-none overflow-hidden"
+        aria-hidden="true"
+      >
         <div 
-          className="h-full bg-progress transition-all duration-75 ease-out"
-          style={{ width: `${scrollProgress}%` }}
+          ref={progressBarRef}
+          data-testid="scroll-progress-indicator"
+          className="w-full h-full bg-progress origin-left will-change-transform"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 

@@ -127,6 +127,21 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
     { char: 'return 0;', x: '82%', y: '46%' },
   ];
 
+  const handleSkip = () => {
+    if (isFinishedRef.current) return;
+    isFinishedRef.current = true;
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    setProgress(1);
+    setIsFadingOut(true);
+    soundManager.playClick();
+    setTimeout(() => {
+      onCompleteRef.current();
+    }, 150);
+  };
+
   return (
     <div 
       className={`fixed inset-0 z-[9999] bg-background text-text flex flex-col justify-between overflow-hidden select-none transition-all duration-300 revplay-cinematic-intro intro-active-scene-${currentScene} ${
@@ -151,8 +166,17 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({ onComplete }) =>
           </div>
         </div>
 
-        <div className="text-xs font-mono text-muted shrink-0">
-          Entering Home...
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-xs font-mono text-muted hidden sm:inline">
+            Entering Home...
+          </span>
+          <button
+            onClick={handleSkip}
+            className="px-3 py-1 rounded-sm bg-surface hover:bg-surface/80 border border-line text-xs font-mono text-muted hover:text-text transition-colors"
+            title="Skip intro to Home"
+          >
+            Skip to Practice
+          </button>
         </div>
       </header>
 
