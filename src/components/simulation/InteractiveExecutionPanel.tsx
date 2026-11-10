@@ -199,10 +199,10 @@ export const InteractiveExecutionPanel: React.FC<InteractiveExecutionPanelProps>
           </span>
           <button 
             type="button"
-            className="p-1.5 rounded-lg bg-slate-900/80 text-slate-400 hover:text-white"
+            className="p-1.5 rounded-lg bg-slate-900/80 text-slate-400 hover:text-white btn-press"
             aria-label="Toggle explanation panel"
           >
-            {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCollapsed ? 'rotate-0' : 'rotate-180'}`} />
           </button>
         </div>
       </div>
@@ -275,7 +275,7 @@ export const InteractiveExecutionPanel: React.FC<InteractiveExecutionPanelProps>
                   type="button"
                   disabled={currentStepIdx === 0}
                   onClick={handleStepPrev}
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 disabled:opacity-30 text-slate-300 hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 disabled:opacity-30 text-slate-300 hover:text-white btn-press"
                   title="Previous Step"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -287,7 +287,7 @@ export const InteractiveExecutionPanel: React.FC<InteractiveExecutionPanelProps>
                     soundManager.playClick();
                     setIsPlaying(!isPlaying);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-cyan-300 hover:bg-slate-700 flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-cyan-300 hover:bg-slate-700 flex items-center gap-1 btn-press"
                   title={isPlaying ? 'Pause Playback' : 'Play Continuous Steps'}
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-cyan-300" />}
@@ -298,7 +298,7 @@ export const InteractiveExecutionPanel: React.FC<InteractiveExecutionPanelProps>
                   type="button"
                   disabled={currentStepIdx === activeSteps.length - 1}
                   onClick={handleStepNext}
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 disabled:opacity-30 text-slate-300 hover:text-white transition-colors"
+                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 disabled:opacity-30 text-slate-300 hover:text-white btn-press"
                   title="Next Step"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -307,7 +307,7 @@ export const InteractiveExecutionPanel: React.FC<InteractiveExecutionPanelProps>
                 <button
                   type="button"
                   onClick={handleReplay}
-                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 hover:bg-slate-800 transition-colors"
+                  className="p-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 hover:bg-slate-800 btn-press"
                   title="Replay from Step 1"
                 >
                   <RotateCcw className="w-4 h-4" />

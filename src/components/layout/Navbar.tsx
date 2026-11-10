@@ -107,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1.5">
+        <nav className="hidden lg:flex items-center gap-1.5" aria-label="Main Navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = currentView === item.id;
@@ -115,14 +115,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id as NavViewMode)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                className={`relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold btn-press ${
                   active
                     ? 'bg-primary/15 text-primary border border-primary/40 shadow-sm'
-                    : 'text-muted hover:text-text hover:bg-surface'
+                    : 'text-muted hover:text-text hover:bg-surface/80 border border-transparent'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-primary' : 'text-muted'}`} />
+                <Icon className={`w-4 h-4 transition-transform duration-200 ${active ? 'text-primary scale-110' : 'text-muted'}`} />
                 <span>{item.label}</span>
+                {active && (
+                  <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-primary rounded-full" />
+                )}
               </button>
             );
           })}
@@ -146,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Sound Toggle */}
           <button
             onClick={onSoundToggle}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface border border-line hover:border-primary/50 text-muted hover:text-text transition-colors shrink-0 active:scale-95"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-surface border border-line hover:border-primary/50 text-muted hover:text-text btn-press shrink-0"
             title={progress.soundEnabled ? 'Mute SFX' : 'Enable SFX'}
             aria-label={progress.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
           >
@@ -156,7 +159,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-surface border border-line text-muted hover:text-text shrink-0 active:scale-95"
+            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-surface border border-line text-muted hover:text-text shrink-0 btn-press"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5 text-primary" /> : <Menu className="w-5 h-5" />}
@@ -179,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-surface/98 backdrop-blur-xl border-b border-line px-4 py-3 space-y-1 animate-in slide-in-from-top-4">
+        <div className="lg:hidden bg-surface/98 backdrop-blur-xl border-b border-line px-4 py-3 space-y-1 animate-in slide-in-from-top-2 duration-200">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = currentView === item.id;
@@ -187,14 +190,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id as NavViewMode)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
+                className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold btn-press ${
                   active
                     ? 'bg-primary/15 text-primary border border-primary/40 shadow-sm'
                     : 'text-muted hover:bg-surface hover:text-text'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
+                  <Icon className={`w-4 h-4 ${active ? 'text-primary' : ''}`} />
                   <span>{item.label}</span>
                 </div>
               </button>

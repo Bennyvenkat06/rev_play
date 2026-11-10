@@ -47,14 +47,16 @@ export const MistakesReviewModal: React.FC<MistakesReviewModalProps> = ({
 
         <div className="p-5 overflow-y-auto space-y-4" data-lenis-prevent>
           {progress.mistakeReviewQueue.length === 0 ? (
-            <div className="text-center py-12 text-slate-400">
-              <Check className="w-10 h-10 text-emerald-400 mx-auto mb-2" />
+            <div className="text-center py-12 text-slate-400 animate-in fade-in duration-200">
+              <div className="w-12 h-12 rounded-full bg-emerald-950/60 border border-emerald-800 flex items-center justify-center mx-auto mb-3">
+                <Check className="w-6 h-6 text-emerald-400" />
+              </div>
               <p className="text-sm font-semibold text-slate-200">No mistakes in your review queue!</p>
               <p className="text-xs text-slate-500 mt-1">Play games to test your mastery across all units.</p>
             </div>
           ) : (
-            progress.mistakeReviewQueue.map((m) => (
-              <div key={m.id} className="bg-slate-950 p-4 rounded-xl border border-rose-950/80 space-y-2">
+            progress.mistakeReviewQueue.map((m, idx) => (
+              <div key={m.id} className={`bg-slate-950 p-4 rounded-xl border border-rose-950/80 space-y-2 interactive-card animate-in fade-in stagger-${Math.min(4, idx + 1)}`}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-xs font-bold text-white font-mono">{m.question}</span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">
@@ -85,7 +87,7 @@ export const MistakesReviewModal: React.FC<MistakesReviewModalProps> = ({
                       onClose();
                       onReplayGame(m.gameId);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold btn-press"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Replay Mission</span>

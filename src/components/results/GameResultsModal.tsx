@@ -5,6 +5,7 @@ import { REVISION_NOTES_DATABASE } from '../../data/revisionNotesData';
 import { downloadRevisionNoteAsText, generateNotesFilename } from '../../utils/downloadNotes';
 import { downloadRevisionNoteAsDocx, generateDocxFilename } from '../../utils/downloadDocx';
 import { soundManager } from '../../utils/sound';
+import { useCountUp } from '../../utils/useCountUp';
 import { 
   Trophy, 
   Star, 
@@ -36,6 +37,9 @@ export const GameResultsModal: React.FC<GameResultsModalProps> = ({
 }) => {
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
   const [isGeneratingDocx, setIsGeneratingDocx] = useState(false);
+
+  const animatedXp = useCountUp(isOpen && result ? result.xpEarned : 0, 420);
+  const animatedScore = useCountUp(isOpen && result ? result.score : 0, 380);
 
   useEffect(() => {
     if (isOpen && result) {
@@ -101,17 +105,18 @@ export const GameResultsModal: React.FC<GameResultsModalProps> = ({
             {result.gameId.toUpperCase()} • {result.unitId.toUpperCase()}
           </p>
 
-          {/* Stars */}
+          {/* Stars with Staggered Entrance Pop */}
           <div className="flex justify-center gap-2 mt-4">
             {[1, 2, 3].map((starIdx) => {
               const active = starIdx <= result.starsEarned;
+              const popClass = active ? `star-pop-${starIdx}` : '';
               return (
                 <div 
                   key={starIdx}
-                  className={`p-2 rounded-xl transition-all ${
+                  className={`p-2 rounded-xl transition-all ${popClass} ${
                     active 
                       ? 'bg-amber-500/20 text-amber-400 scale-110 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' 
-                      : 'bg-slate-800 text-slate-600 scale-95'
+                      : 'bg-slate-800 text-slate-600 scale-95 opacity-50'
                   }`}
                 >
                   <Star className={`w-7 h-7 ${active ? 'fill-amber-400' : ''}`} />
@@ -121,13 +126,13 @@ export const GameResultsModal: React.FC<GameResultsModalProps> = ({
           </div>
         </div>
 
-        {/* Score & XP HUD */}
+        {/* Score & XP HUD with Count-Up */}
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
               <span className="text-[11px] uppercase tracking-wider text-slate-400 block mb-1">Score</span>
               <span className="text-xl font-bold font-mono text-cyan-400">
-                {result.score} / {result.maxScore}
+                {animatedScore} / {result.maxScore}
               </span>
               <span className="text-[11px] text-slate-500 block mt-0.5">({result.percentage}%)</span>
             </div>
@@ -137,7 +142,7 @@ export const GameResultsModal: React.FC<GameResultsModalProps> = ({
                 <Zap className="w-3.5 h-3.5 text-amber-400" /> XP Earned
               </span>
               <span className="text-xl font-bold font-mono text-amber-400">
-                +{result.xpEarned} XP
+                +{animatedXp} XP
               </span>
               <span className="text-[11px] text-emerald-400 block mt-0.5">Rank Progress</span>
             </div>

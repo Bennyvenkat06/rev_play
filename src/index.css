@@ -28,6 +28,14 @@
   --hex-correct: #5BE0A0;
   --hex-wrong: #FF7D73;
   --hex-reward: #C4F36B;
+
+  /* Centralized Motion Tokens (AGENTS.md: 150ms – 350ms, transform & opacity only) */
+  --motion-fast: 150ms;
+  --motion-normal: 250ms;
+  --motion-slow: 350ms;
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
 }
 
 [data-mode="challenge"] {
@@ -87,6 +95,71 @@
 .card-lift:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Centralized Interaction Patterns (AGENTS.md: transform & opacity only, 150-350ms) */
+.btn-press {
+  transition: transform var(--motion-fast) var(--ease-spring), background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+.btn-press:active {
+  transform: scale(0.96);
+}
+
+.interactive-card {
+  transition: transform var(--motion-normal) var(--ease-spring), border-color var(--motion-normal) ease, box-shadow var(--motion-normal) ease;
+}
+.interactive-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--color-primary), 0.4);
+}
+.interactive-card:focus-visible {
+  outline: 2px solid rgb(var(--color-primary));
+  outline-offset: 2px;
+}
+
+/* Staggered entrance delays (max 200ms total delay) */
+.stagger-1 { animation-delay: 40ms; }
+.stagger-2 { animation-delay: 80ms; }
+.stagger-3 { animation-delay: 120ms; }
+.stagger-4 { animation-delay: 160ms; }
+
+/* Star Pop Animation for Game Results Modal */
+@keyframes starPop {
+  0% {
+    transform: scale(0.5) rotate(-12deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.22) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+.star-pop-1 { animation: starPop 320ms var(--ease-spring) 80ms both; }
+.star-pop-2 { animation: starPop 320ms var(--ease-spring) 200ms both; }
+.star-pop-3 { animation: starPop 320ms var(--ease-spring) 320ms both; }
+
+/* Subtle pulse for Streak indicator */
+@keyframes pulseSubtle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.pulse-subtle {
+  animation: pulseSubtle 2.2s ease-in-out infinite;
+}
+
+/* Badge pop for Level and Mission completions */
+@keyframes badgePop {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.badge-pop {
+  animation: badgePop 280ms var(--ease-spring) both;
 }
 
 /* ========================================================================= */

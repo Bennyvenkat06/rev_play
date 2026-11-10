@@ -7,21 +7,28 @@ interface HeroHeadlineProps {
 const LINE_1 = 'Think in Code.';
 const LINE_2 = 'Play the Logic.';
 
+// Module-level persistent flag across tab navigation / unmounts
+// Once the headline has initiated or typed on initial entry, subsequent visits to Home
+// display the completed headline immediately without delay or blank state.
+let hasTypedHeadlineOnce = false;
+
 export const HeroHeadline: React.FC<HeroHeadlineProps> = ({ isIntroActive = false }) => {
   // Check user preference for reduced motion
   const prefersReducedMotion = typeof window !== 'undefined' && 
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // If reduced motion is requested, immediately show the complete headline
-  const [displayedLine1, setDisplayedLine1] = useState<string>(prefersReducedMotion ? LINE_1 : '');
-  const [displayedLine2, setDisplayedLine2] = useState<string>(prefersReducedMotion ? LINE_2 : '');
-  const [activeLine, setActiveLine] = useState<1 | 2 | 'done'>(prefersReducedMotion ? 'done' : 1);
-  const [showCaret, setShowCaret] = useState<boolean>(!prefersReducedMotion);
+  // If reduced motion is requested OR if headline was already typed previously, show complete headline immediately
+  const shouldShowInstant = prefersReducedMotion || hasTypedHeadlineOnce;
 
-  const hasStartedRef = useRef<boolean>(false);
+  const [displayedLine1, setDisplayedLine1] = useState<string>(shouldShowInstant ? LINE_1 : '');
+  const [displayedLine2, setDisplayedLine2] = useState<string>(shouldShowInstant ? LINE_2 : '');
+  const [activeLine, setActiveLine] = useState<1 | 2 | 'done'>(shouldShowInstant ? 'done' : 1);
+  const [showCaret, setShowCaret] = useState<boolean>(!shouldShowInstant);
+
+  const hasStartedRef = useRef<boolean>(shouldShowInstant);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || hasTypedHeadlineOnce) {
       setDisplayedLine1(LINE_1);
       setDisplayedLine2(LINE_2);
       setActiveLine('done');
@@ -66,6 +73,7 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({ isIntroActive = fals
                 timeoutId = setTimeout(() => {
                   setActiveLine('done');
                   setShowCaret(false);
+                  hasTypedHeadlineOnce = true;
                 }, 1200);
               }
             };
@@ -78,7 +86,11 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({ isIntroActive = fals
       typeLine1();
     }, 200);
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      clearTimeout(timeoutId);
+      // Mark as typed once unmounted so returning to Home is always instantaneous and visible
+      hasTypedHeadlineOnce = true;
+    };
   }, [isIntroActive, prefersReducedMotion]);
 
   return (

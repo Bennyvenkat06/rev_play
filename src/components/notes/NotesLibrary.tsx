@@ -3,12 +3,12 @@ import { REVISION_NOTES_DATABASE } from '../../data/revisionNotesData';
 import { downloadRevisionNoteAsText } from '../../utils/downloadNotes';
 import { downloadRevisionNoteAsDocx, generateDocxFilename } from '../../utils/downloadDocx';
 import { soundManager } from '../../utils/sound';
-import { 
-  BookOpen, 
-  Download, 
-  Search, 
-  FileText, 
-  CheckCircle, 
+import {
+  BookOpen,
+  Download,
+  Search,
+  FileText,
+  CheckCircle,
   Zap,
   Filter,
   FileType
@@ -131,11 +131,10 @@ export const NotesLibrary: React.FC<NotesLibraryProps> = ({
                   soundManager.playClick();
                   setSelectedUnit(unit.id);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  selectedUnit === unit.id
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${selectedUnit === unit.id
                     ? 'bg-cyan-600 text-slate-950 font-bold'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                }`}
+                  }`}
               >
                 {unit.label}
               </button>
@@ -162,9 +161,9 @@ export const NotesLibrary: React.FC<NotesLibraryProps> = ({
           const isLoadingDocx = loadingDocxMap[note.id];
 
           return (
-            <div 
+            <div
               key={note.id}
-              className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between transition-all hover:shadow-xl group"
+              className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between interactive-card group"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -211,7 +210,7 @@ export const NotesLibrary: React.FC<NotesLibraryProps> = ({
                       soundManager.playClick();
                       onOpenNoteModal(note.id);
                     }}
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold transition-colors border border-slate-700"
+                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold border border-slate-700 btn-press"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Read Notes</span>
@@ -221,17 +220,17 @@ export const NotesLibrary: React.FC<NotesLibraryProps> = ({
                   <button
                     onClick={() => handleDownloadDocx(note.id)}
                     disabled={isLoadingDocx}
-                    className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-md shadow-indigo-950/50"
+                    className="flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-950/50 btn-press disabled:opacity-50"
                     title="Export as Microsoft Word (.docx)"
                   >
-                    <FileType className="w-3.5 h-3.5" />
+                    <FileType className={`w-3.5 h-3.5 ${isLoadingDocx ? 'animate-spin' : ''}`} />
                     <span>{isLoadingDocx ? '...' : '.docx'}</span>
                   </button>
 
                   {/* Secondary .txt Export Button */}
                   <button
                     onClick={() => handleDownloadTxt(note.id)}
-                    className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
+                    className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 btn-press"
                     title="Export as Plain Text (.txt)"
                   >
                     <Download className="w-3.5 h-3.5" />

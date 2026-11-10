@@ -34,6 +34,10 @@ interface HeroBackgroundProps {
   }>;
 }
 
+// Module-level persistent particle cache across tab navigation / unmounts
+// Preserves particle physics and continuity seamlessly when returning to Home
+let cachedParticles: Particle[] = [];
+
 export const HeroBackground: React.FC<HeroBackgroundProps> = ({ pointerPosRef }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -77,14 +81,67 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ pointerPosRef })
 
     const colorKeys = [colorPalette.primary, colorPalette.progress, colorPalette.brand, colorPalette.starlight];
 
+    const createParticle = (spawnW: number, spawnH: number): Particle => {
+      // Distribute 40% Tier 1 (deep background), 45% Tier 2 (midground constellation), 15% Tier 3 (foreground sparks)
+      const randTier = Math.random();
+      const tier: 1 | 2 | 3 = randTier < 0.40 ? 1 : randTier < 0.85 ? 2 : 3;
+
+      let radius: number;
+      let baseAlpha: number;
+      let speed: number;
+
+      if (tier === 1) {
+        radius = 0.8 + Math.random() * 0.8;
+        baseAlpha = 0.15 + Math.random() * 0.25;
+        speed = 0.15 + Math.random() * 0.20;
+      } else if (tier === 2) {
+        radius = 1.8 + Math.random() * 1.4;
+        baseAlpha = 0.35 + Math.random() * 0.35;
+        speed = 0.25 + Math.random() * 0.35;
+      } else {
+        radius = 3.2 + Math.random() * 2.0;
+        baseAlpha = 0.60 + Math.random() * 0.35;
+        speed = 0.35 + Math.random() * 0.40;
+      }
+
+      const angle = Math.random() * Math.PI * 2;
+      return {
+        x: Math.random() * spawnW,
+        y: Math.random() * spawnH,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius,
+        baseAlpha,
+        alpha: baseAlpha,
+        phase: Math.random() * Math.PI * 2,
+        phaseSpeed: 0.02 + Math.random() * 0.035,
+        tier,
+        colorBase: colorKeys[Math.floor(Math.random() * colorKeys.length)]
+      };
+    };
+
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
+      const parentW = canvas.parentElement?.clientWidth || window.innerWidth;
+      const parentH = canvas.parentElement?.clientHeight || (window.innerHeight ? Math.round(window.innerHeight * 0.75) : 600);
+
+      const newWidth = Math.max(300, rect.width || parentW);
+      const newHeight = Math.max(300, rect.height || parentH);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      const prevWidth = width;
+      const prevHeight = height;
+
+      width = newWidth;
+      height = newHeight;
+
+      const targetCanvasW = Math.floor(width * dpr);
+      const targetCanvasH = Math.floor(height * dpr);
+
+      if (canvas.width !== targetCanvasW || canvas.height !== targetCanvasH) {
+        canvas.width = targetCanvasW;
+        canvas.height = targetCanvasH;
+      }
 
       // Device-specific density and scale optimization
       if (width < 640) {
@@ -113,45 +170,31 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ pointerPosRef })
         maxSparkles = 36;
       }
 
-      // Populate multi-tier spatial particle field across complete width & height
-      particles.length = 0;
-      for (let i = 0; i < particleCount; i++) {
-        // Distribute 40% Tier 1 (deep background), 45% Tier 2 (midground constellation), 15% Tier 3 (foreground sparks)
-        const randTier = Math.random();
-        const tier: 1 | 2 | 3 = randTier < 0.40 ? 1 : randTier < 0.85 ? 2 : 3;
-
-        let radius: number;
-        let baseAlpha: number;
-        let speed: number;
-
-        if (tier === 1) {
-          radius = 0.8 + Math.random() * 0.8;
-          baseAlpha = 0.15 + Math.random() * 0.25;
-          speed = 0.15 + Math.random() * 0.20;
-        } else if (tier === 2) {
-          radius = 1.8 + Math.random() * 1.4;
-          baseAlpha = 0.35 + Math.random() * 0.35;
-          speed = 0.25 + Math.random() * 0.35;
-        } else {
-          radius = 3.2 + Math.random() * 2.0;
-          baseAlpha = 0.60 + Math.random() * 0.35;
-          speed = 0.35 + Math.random() * 0.40;
+      // If particles list is currently empty, check if we have cached particles from previous visit
+      if (particles.length === 0 && cachedParticles.length > 0) {
+        for (let i = 0; i < cachedParticles.length; i++) {
+          particles.push({ ...cachedParticles[i] });
         }
+      }
 
-        const angle = Math.random() * Math.PI * 2;
-        particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          radius,
-          baseAlpha,
-          alpha: baseAlpha,
-          phase: Math.random() * Math.PI * 2,
-          phaseSpeed: 0.02 + Math.random() * 0.035,
-          tier,
-          colorBase: colorKeys[Math.floor(Math.random() * colorKeys.length)]
-        });
+      // If dimensions changed and we already have particles, scale their positions instead of wiping
+      if (prevWidth > 0 && prevHeight > 0 && (prevWidth !== width || prevHeight !== height)) {
+        const scaleX = width / prevWidth;
+        const scaleY = height / prevHeight;
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].x *= scaleX;
+          particles[i].y *= scaleY;
+        }
+      }
+
+      // Adjust particle count to match target density
+      if (particles.length < particleCount) {
+        const toAdd = particleCount - particles.length;
+        for (let i = 0; i < toAdd; i++) {
+          particles.push(createParticle(width, height));
+        }
+      } else if (particles.length > particleCount) {
+        particles.length = particleCount;
       }
     };
 
@@ -374,9 +417,12 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ pointerPosRef })
       rafId = requestAnimationFrame(render);
     };
 
-    rafId = requestAnimationFrame(render);
+    // Render an immediate synchronous frame on mount so canvas is never blank for even a single frame
+    render(performance.now());
 
     return () => {
+      // Preserve active particle state for instant continuity when returning to Home
+      cachedParticles = particles.map(p => ({ ...p }));
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
     };

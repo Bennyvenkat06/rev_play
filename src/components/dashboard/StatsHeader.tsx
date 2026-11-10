@@ -1,6 +1,7 @@
 import React from 'react';
 import { UserProgress } from '../../types/progress';
 import { soundManager } from '../../utils/sound';
+import { useCountUp } from '../../utils/useCountUp';
 import { Trophy, Star, Zap, Award, Flame, AlertCircle } from 'lucide-react';
 
 interface StatsHeaderProps {
@@ -17,6 +18,9 @@ export const StatsHeader: React.FC<StatsHeaderProps> = ({
 
   const totalCompleted = Object.keys(progress.completedGames).length;
   const totalStars = Object.values(progress.completedGames).reduce((acc, curr) => acc + curr.stars, 0);
+
+  const animatedStars = useCountUp(totalStars, 350);
+  const animatedCompleted = useCountUp(totalCompleted, 350);
 
   return (
     <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
@@ -68,20 +72,20 @@ export const StatsHeader: React.FC<StatsHeaderProps> = ({
                 <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-400 text-amber-400" />
                 <span>Stars</span>
               </div>
-              <div className="text-base sm:text-lg font-black text-white font-mono">{totalStars}</div>
+              <div className="text-base sm:text-lg font-black text-white font-mono">{animatedStars}</div>
             </div>
 
             <div className="bg-slate-950/80 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-800 text-center">
               <div className="flex items-center justify-center gap-1 text-[10px] sm:text-[11px] text-cyan-400 font-mono">
-                <Award className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                <Award className="w-3.5 h-3.5" />
                 <span>Missions</span>
               </div>
-              <div className="text-base sm:text-lg font-black text-white font-mono">{totalCompleted}/16</div>
+              <div className="text-base sm:text-lg font-black text-white font-mono">{animatedCompleted}/16</div>
             </div>
 
             <div className="bg-slate-950/80 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-slate-800 text-center">
               <div className="flex items-center justify-center gap-1 text-[10px] sm:text-[11px] text-rose-400 font-mono">
-                <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-rose-400" />
+                <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-rose-400 pulse-subtle" />
                 <span>Streak</span>
               </div>
               <div className="text-base sm:text-lg font-black text-white font-mono">{progress.streakDays}d</div>
@@ -95,7 +99,7 @@ export const StatsHeader: React.FC<StatsHeaderProps> = ({
                 soundManager.playClick();
                 onOpenMistakesReview();
               }}
-              className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-950 border border-rose-800 text-rose-300 text-xs font-semibold transition-all shadow-md active:scale-95"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-950 border border-rose-800 text-rose-300 text-xs font-semibold shadow-md btn-press"
             >
               <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
               <span>Review Mistakes ({progress.mistakeReviewQueue.length})</span>

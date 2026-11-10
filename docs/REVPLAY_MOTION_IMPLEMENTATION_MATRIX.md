@@ -1,47 +1,44 @@
-# RevPlay Master Motion Implementation Matrix
+# RevPlay Comprehensive Motion System Implementation Matrix
 
-**Specification Source:** UI Site Magic Workshop (22 Animation Categories) & AGENTS.md  
-**Status Legend:**
-- `VERIFIED` — Tested and inspected in the browser.
-- `IMPLEMENTED_NOT_TESTED` — Code implemented, pending browser verification.
-- `PARTIALLY_IMPLEMENTED` — Partial functionality active.
-- `NOT_IMPLEMENTED` — Scheduled for Task 2+.
-- `BLOCKED` — Blocked by dependency or architecture constraint.
-
----
-
-| ID | Animation Type | Suitable Page / Component | Actual Implementation | User Trigger | Reduced-Motion Fallback | Test Result |
-|:--:|---|---|---|---|---|:---:|
-| **00A** | **Anti-Gravity Pointer-Responsive Background** | `HomePage.tsx` / `HeroBackground.tsx` | Continuous atmospheric particle canvas spanning the hero background with floating ambient drift, soft sinusoidal twinkling, lerp-inertia cursor deflection/repulsion field, and fading sparkle trails. | Pointer movement across hero / ambient idle | Static starfield distribution without motion; zero RAF loop | **VERIFIED** |
-| **00B** | **Headline Typewriter Sequence** | `HomePage.tsx` / `HeroHeadline.tsx` | Post-intro sequential typewriter animation: reveals visible traveling caret, types "Think in Code." (Line 1), pauses, moves to Line 2, types "Play the Logic." with cyan/violet gradient, blinks caret, and settles smoothly. | Intro completion / Skip action | Instant full headline rendering without character typing | **VERIFIED** |
-| **01** | Animated Gradient Background | Hero visual container / Section headers | Subtle shift in ambient radial gradients using CSS transform/opacity. | Ambient / Auto | Static solid surface token | `NOT_IMPLEMENTED` |
-| **02** | Floating Gradient Orbs | Hero visual container (`HeroField.tsx`) | 2 restrained orbital gradient shapes with slow sinusoidal keyframe movement. | Ambient | Static opacity without motion | `NOT_IMPLEMENTED` |
-| **03** | Animated Grid / Particles | Contained simulation areas only (no text bg) | Structured memory grid dots within contained C simulation containers. | Ambient / Simulation active | Static memory grid lines | `NOT_IMPLEMENTED` |
-| **04** | Gradient Text | `HomePage.tsx` (Single headline per page) | `bg-clip-text text-transparent bg-gradient-to-r from-primary to-brand` | Static display | Plain primary solid text | **VERIFIED** |
-| **05** | Fade-in + Slide-up | Section introductions, `InteractiveExecutionPanel` | `animate-in fade-in slide-in-from-top-3 duration-300` | Component mount / answer submit | Instant appearance (`fade-in` only, no translateY) | **VERIFIED** |
-| **06** | Staggered Entrance | Topic cards, syllabus units grid | Cascading entrance delay using CSS `animation-delay` increments. | Unit change / Page navigation | Instant rendering without delays | `NOT_IMPLEMENTED` |
-| **07** | Button Hover | CTAs, Simulation controls, Run/Submit | `transition-all active:scale-95 hover:bg-primary/90` with visible `:focus-visible` | Mouse hover / Keyboard focus | Instant border/background highlight without scale | **VERIFIED** |
-| **08** | Card Lift + Shadow | Topic cards, Mission cards, `TheorySection.tsx` | `.card-lift`: `transform: translateY(-2px)` and opacity border enhancement | Mouse hover / Keyboard focus | Border color highlight without vertical lift | **VERIFIED** |
-| **09** | Image Zoom + Overlay | Visual resource cards, Concept previews | Sub-element scale (`scale-102`) with contained overflow. | Card hover | Static preview with border change | `NOT_IMPLEMENTED` |
-| **10** | Underline + Icon Movement | Navigation links, Action buttons (`ArrowRight`) | `group-hover:translate-x-1 transition-transform` | Mouse hover / Focus | Underline appearance without icon translation | **VERIFIED** |
-| **11** | Scroll Reveal | Long syllabus pages, Revision notes sections | `IntersectionObserver` fading elements in as they enter viewport. | Page scroll | All sections immediately visible (opacity 1) | `NOT_IMPLEMENTED` |
-| **12** | Scroll Progress Bar | Global sticky header (`Navbar.tsx`) | Top fixed 2px bar updating width `0% -> 100%` based on `window.scrollY`. | Window scroll | Standard stationary reading indicator | **VERIFIED** |
-| **13** | Sticky Navigation Scroll State | `Navbar.tsx` | `sticky top-0 z-40 backdrop-blur-md bg-surface/90 border-b border-line` | Window scroll | Standard static/sticky bar without blur effect | **VERIFIED** |
-| **14** | Parallax | Hero field floating nodes (`HeroField.tsx`) | Depth-weighted pointer offsets (`factor = 0.05` to `0.15`). | Pointer movement | Elements remain fixed at initial orbital coordinates | **VERIFIED** |
-| **15** | Animated Tabs / Filters | Mode Switcher (Practice / Challenge) | Smooth background indicator slide & color swap (`bg-cyan-600` / `bg-indigo-600`). | Tab click / Keyboard switch | Instant tab change without transition | **VERIFIED** |
-| **16** | Accordion Animation | `InteractiveExecutionPanel.tsx`, Hints | Chevron rotation `180deg` with smooth body height transition. | Header click / Key press | Instant display toggle (no height animation) | **VERIFIED** |
-| **17** | Modal / Mobile Drawer | `Navbar.tsx` mobile drawer, `RevisionNotesModal` | Slide-in drawer with backdrop fade and trapped keyboard focus. | Hamburger toggle / Notes button | Instant modal popover with focus trap | **VERIFIED** |
-| **18** | Loading / Success Feedback | DOCX export, Answer submission | Spinner animation during generation; instant green checkmark and sound on success. | Export / Submit action | Static text "Saved" / "Done" | **VERIFIED** |
-| **19** | 3D Card Tilt | Featured experience showcase card | Subtly tilted card with restrained `rotateX` / `rotateY` (`max 6deg`). | Pointer hover over showcase card | Flat hover lift or static state | `NOT_IMPLEMENTED` |
-| **20** | Mask / Clip-path Reveal | Hero field reveal / Diagnostic code lens | Opacity/transform-based reveal overlay mask. | Page mount / Mode switch | Direct instant visibility | `NOT_IMPLEMENTED` |
-| **21** | Scroll-linked Animation | Syllabus journey path / Learning roadmap | Path drawing or dot traversal linked to scroll progress. | Scroll through syllabus world | Pre-filled complete journey line | `NOT_IMPLEMENTED` |
-| **22** | Page / View Transition | View transitions between Home, Theory, Lab | Fade and subtle horizontal transform on hash route change. | Navigation change | Instant view replacement | `NOT_IMPLEMENTED` |
+**Authoritative Standard:** `AGENTS.md` (Overrides all external generic rules)  
+**Core Rules:**
+- Only `transform` and `opacity` animated.
+- Ordinary micro-interactions strictly 150ms – 350ms.
+- Maximum one glowing element per screen.
+- Strict `prefers-reduced-motion` compliance across all CSS & JavaScript.
+- Zero layout thrashing; zero unnecessary React re-renders on animation frames.
 
 ---
 
-## Architecture & Motion Compliance Rules (AGENTS.md)
-1. **Transform and Opacity Only:** Never animate width, height, top, left, margins, blur filters, or heavy box-shadows.
-2. **Timing Scale:** 150ms – 350ms for micro-interactions; continuous animations must use efficient `requestAnimationFrame` with idle auto-canceling.
-3. **One Glow Element Per Screen:** Single glowing element constraint enforced (`glow-primary` / central C focal object).
-4. **Accessible Fallbacks:** Every effect must honor `prefers-reduced-motion: reduce`.
+## Complete Application Motion Matrix
 
+| Page / Component | Existing Animation | Missing Interaction or Feedback | Proposed Animation | Trigger | Timing | Reduced-Motion Alternative | Implementation Method | Risk to Existing Functionality | Browser Acceptance Test |
+|---|---|---|---|---|---|---|---|---|---|
+| **Global Navigation (`Navbar.tsx`)** | Active tab static border; hardware scaleX scroll bar; brand logo active scale. | Missing active route indicator slide/pill transition, link hover underline sweep, focus rings. | Spring active indicator transition (`--ease-spring`), smooth link hover underline sweep, active scale press feedback. | Route change, link hover/focus, click. | 180ms – 250ms | Instant background & border swap, no movement. | CSS transitions with GPU transform, `clsx` token classes. | Low: preserve hash routing and scroll bar. | Click tabs on desktop: verify smooth transition, verify active pill moves cleanly. |
+| **Mobile Navigation (`Navbar.tsx` Drawer)** | Dropdown slide-in-from-top-4. | Abrupt drawer entrance without backdrop fade; touch targets lack press tactile feedback. | Sheet slide & fade-in entrance with backdrop blur overlay; 44px+ minimum touch target tactile press. | Hamburger menu button toggle. | 220ms | Instant display toggle, opacity only. | Tailwind transition classes with transform/opacity. | Low: ensure menu closes on nav click and doesn't trap scroll. | Test at 390px/360px: tap menu icon, verify smooth reveal and click response. |
+| **Home Sections (`HomePage.tsx`)** | Cinematic Intro; borderless particle canvas hero; typewriter headline; card lift. | Next mission card change lacks smooth transition; CTA button lacks press compression; featured code preview steps lack smooth line transition. | Active mission card lift with border highlight; CTA button press compression (`active:scale-95`); code-preview step indicator fade. | Hover, click, auto-step timer in featured preview. | 150ms – 250ms | Static border change, instant step update without fade. | CSS `.card-lift`, `.btn-press`, active state styles. | Zero: preserves intro skip and canvas performance. | Test CTA click, verify `active:scale-95`, verify code-preview advances cleanly. |
+| **Theory Landing (`TheorySection.tsx`)** | Mode switcher background swap (`bg-cyan-600` / `bg-indigo-600`); unit pills hover. | Mode toggle lacks smooth indicator sliding; unit selection pills lack smooth selection transition. | Sliding shared-indicator tab switch; spring-animated unit pill selection border & scale. | Mode toggle click ('practice' / 'challenge'), unit pill click. | 200ms – 250ms | Instant color/border swap. | CSS transitions on transform & opacity, active indicator bar. | Low: mode state is preserved in URL hash and localStorage. | Click 'Practice' vs 'Challenge': verify smooth mode toggle; click Unit 1–5 pills: verify transition. |
+| **Theory Practice (`TheorySection.tsx`)** | Static concept grid; instant game launcher. | Concept cards lack staggered entrance when switching units; launch button lacks press compression. | Restrained staggered entrance for concept cards (50ms increments, max 250ms total); interactive card lift with primary accent border on focus. | Unit change, card hover/focus. | 200ms – 300ms | All cards appear instantly (opacity: 1), static border on hover. | CSS stagger delay classes (`.stagger-1`, `.stagger-2`, etc.), GPU transforms. | Zero: launch callbacks remain identical. | Switch units: verify concept cards enter smoothly; hover card: verify subtle lift. |
+| **Theory Challenge (`TheoryChallengeArena.tsx`)** | Instant question switch; instant option color swap; static explanation card. | Options lack tactile selection feedback; answer submission lacks correct/incorrect flash; explanation card appears abruptly. | Option selection press pulse (`scale-98`); answer verification pop with color flash (emerald/rose); explanation card slide-up fade (`duration-250`). | Option click, submit button click, next/prev question. | 180ms – 250ms | Direct color change, instant visibility without slide. | Tailwind transition & keyframe classes, `transform: scale()`. | Zero: scoring and question state logic untouched. | Submit correct answer: verify green highlight + sound; submit incorrect: verify red highlight + explanation slide-in. |
+| **Laboratory Landing (`LabSection.tsx`)** | Mode switcher static swap; background gradient blob. | Mode toggle lacks sliding animation; lab header lacks focus feedback. | Smooth mode indicator transition between Guided Practice and Challenge Workbench; subtle focus rings. | Tab switch click, hover. | 200ms | Instant tab change. | CSS transform transition on toggle indicator. | Low: URL hash synchronization preserved. | Toggle Practice/Challenge in Lab: verify indicator slides smoothly. |
+| **Laboratory Practice (`LabPracticeArena.tsx`)** | Static experiment cards list; instant simulation step. | Program selection cards lack interactive hover elevation; stepping through code lacks synchronized line-glow animation. | Smooth card lift on hover; synchronized code-line highlight transition (`bg-primary/20`) as simulation steps advance. | Program card select, Next Step click. | 150ms – 220ms | Static border highlight, immediate line jump. | CSS transition on active code line background, GPU transform. | Zero: predetermined simulation logic preserved. | Select a lab program: step forward: verify active code line highlights smoothly. |
+| **Laboratory Challenge (`LabChallengeArena.tsx`)** | Static code editor; static test cases list. | Editor focus lacks smooth visual boundary highlight; run/verify action lacks loading state transition. | Smooth border-color focus transition (`border-primary`); action button loading pulse during test verification. | Editor focus, Run/Verify click. | 150ms – 200ms | Static border color, standard text change. | CSS focus-within styles, SVG rotation spinner. | Zero: truthful execution policy maintained (no fake compiler). | Focus editor: verify clean focus ring; click verify: verify responsive button state. |
+| **Revision Library (`NotesLibrary.tsx`, `RevisionNotesModal.tsx`)** | Instant modal popup; static download button; instant notification. | Search filter results jump abruptly; Word (.docx) generation lacks smooth loading spinner and success checkmark fade-in. | Card filter fade transition; DOCX generation button loading spinner with spring checkmark appearance; modal scale-in (`zoom-in-95`). | Search input, Download Word (.docx) click, modal open/close. | 200ms – 300ms | Instant modal appearance without scale; static text "Done". | CSS transform/opacity, SVG spinner animation, timeout fade. | Zero: docx and txt download libraries untouched. | Click 'Download Word (.docx)': verify spinner while generating, green checkmark on complete. |
+| **Progress & Streaks (`ProgressSection.tsx`, `StatsHeader.tsx`)** | Static text for level, total XP, and stars; width transition on XP bar. | Total XP and Level numbers render statically without count-up; streak flame icon lacks subtle pulse. | Smooth numeric count-up animation for XP on mount/reward; smooth level-up badge scale pop; subtle streak badge pulse. | Page navigation to Progress, XP award. | 300ms – 400ms | Immediate numeric display, static flame icon. | Custom React count-up hook using `requestAnimationFrame`, CSS scale keyframes. | Zero: canonical localStorage progress values untouched. | Open Progress tab: verify XP counts up smoothly to genuine total, verify XP bar fills. |
+| **Mistake Vault (`MistakesReviewModal.tsx`)** | Zoom-in modal; static mistake card list. | Mistake cards appear statically; replay button lacks tactile feedback; empty state lacks calm checkmark entrance. | Modal scale-fade entrance; card lift on mistake items; button press compression; checkmark gentle pop in empty state. | Modal open, replay click. | 200ms – 250ms | Direct display, no scale or pop. | CSS modal classes, `.btn-press`, transform transitions. | Zero: queue removal and replay callbacks untouched. | Open Mistakes modal: verify smooth presentation and replay button responsiveness. |
+| **Shared Dialogs, Controls & Error States (`GameResultsModal.tsx`, `InteractiveExecutionPanel.tsx`)** | Confetti on high score; basic zoom-in-95; static star icons. | Stars render all at once without sequential pop; XP earned is static text; accordion chevron rotates without smooth body disclosure. | Sequential star pop with 120ms stagger (Star 1 -> Star 2 -> Star 3); numeric XP count-up (`+0 -> +XP`); smooth accordion chevron rotation (`rotate-180`) and content fade. | Game completion, accordion toggle click. | 150ms – 350ms | Static stars, instant number, immediate accordion toggle. | CSS keyframe `.star-pop`, React count-up hook, CSS rotation transform. | Zero: progress awards remain idempotent (no double XP). | Finish a game: verify stars pop sequentially, XP counts up, accordion toggles smoothly. |
+
+---
+
+## Centralized Motion Tokens Definition
+
+```css
+:root {
+  --motion-fast: 150ms;
+  --motion-normal: 250ms;
+  --motion-slow: 350ms;
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+```

@@ -416,7 +416,7 @@ int main(void) {
           </div>
 
           {/* Code Editor Panel */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+          <div className="bg-slate-900 border border-slate-800 focus-within:border-primary/50 transition-colors duration-200 rounded-3xl overflow-hidden shadow-2xl">
             {/* Editor Toolbar */}
             <div className="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2 text-xs font-mono">
               <div className="flex items-center gap-2">
