@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && node scratch/test_progress_logic.cjs && node scratch/test_docx_generation.cjs",
+    "test:logic": "node scratch/test_progress_logic.cjs",
+    "test:docx": "node scratch/test_docx_generation.cjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
