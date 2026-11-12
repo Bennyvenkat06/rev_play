@@ -26,19 +26,14 @@
 
 Software that must be installed **before** cloning or running RevPlay.
 
-| Tool | Minimum Version | Purpose | Installation |
-|---|---|---|---|
-| **Node.js** | >= 18.0.0 (LTS recommended) | JavaScript runtime for the dev server, build pipeline, and tests | https://nodejs.org/ — download the LTS installer for your OS |
-| **npm** | >= 9.0.0 (ships with Node.js) | Package manager; `package-lock.json` is the primary lockfile | Installed automatically with Node.js |
-| **Git** | >= 2.30 | Version control | https://git-scm.com/downloads |
-| **Web browser** | Any modern Chromium, WebKit, or Gecko engine | Running and testing the application (responsive from 360 px to 1440 px) | Chrome 120+, Firefox 120+, Safari 17+, Edge 120+ |
-
-### Optional system tools
-
-| Tool | Version | Purpose | When needed |
-|---|---|---|---|
-| **pnpm** | >= 8.0.0 | Alternative package manager; `pnpm-lock.yaml` is also tracked | Only if you prefer pnpm over npm |
-| **Python** | >= 3.10 | Agent skill helper scripts under `.agents/skills/` | Only for running the AI agent design-system and UI-styling skill scripts; not required for the RevPlay application itself |
+| Package / Tool Name | Version | Category | Purpose in RevPlay | Installation Method |
+|---|---|---|---|---|
+| **Node.js** | `>= 18.0.0` (Verified: `v24.14.0`) | System Runtime | JavaScript runtime for development server, build pipeline, and tests | Download LTS installer from https://nodejs.org/ |
+| **npm** | `>= 9.0.0` (Verified: `11.9.0`) | System Package Manager | Primary package manager; resolves and installs dependencies via `package-lock.json` | Bundled automatically with Node.js installation |
+| **Git** | `>= 2.30` | System SCM | Source code version control and repository management | https://git-scm.com/downloads |
+| **Web Browser** | Modern Chromium / WebKit / Gecko | System Application | Rendering, running, and testing the application (responsive from 360px to 1440px) | Install Google Chrome, Mozilla Firefox, Apple Safari, or Microsoft Edge |
+| **pnpm** *(optional)* | `>= 8.0.0` (Verified: `12.18.0`) | System Package Manager | Alternative fast package manager; utilizes tracked `pnpm-lock.yaml` | `npm install -g pnpm` |
+| **Python** *(optional)* | `>= 3.10` | System Runtime | Only required if running agent skill scripts under `.agents/skills/` | https://www.python.org/downloads/ |
 
 ### Verified development environment
 
@@ -56,17 +51,17 @@ pnpm  12.18.0
 
 These packages are required at runtime. They are listed in `package.json` under `"dependencies"` and locked in `package-lock.json`.
 
-| Package | Version in `package.json` | Installed Version | Category | Purpose in RevPlay |
+| Package / Tool Name | Version (Manifest / Installed) | Category | Purpose in RevPlay | Installation Method |
 |---|---|---|---|---|
-| `react` | `^18.3.1` | 18.3.1 | UI Framework | Core component architecture for the entire application |
-| `react-dom` | `^18.3.1` | 18.3.1 | UI Framework | DOM rendering for React components |
-| `lucide-react` | `^0.475.0` | 0.475.0 | Icons | SVG icon library (AGENTS.md: icons from lucide-react only, no emoji as icons) |
-| `canvas-confetti` | `^1.9.4` | 1.9.4 | Visual Effects | Confetti particles for stage completions and boss wins (AGENTS.md: confetti only for stage completion and boss wins) |
-| `lenis` | `^1.3.27` | 1.3.27 | Smooth Scroll | Smooth scrolling engine; disabled under `prefers-reduced-motion` |
-| `docx` | `^9.15.0` | 9.15.0 | Document Export | Generates real Office Open XML `.docx` files for downloadable revision notes (AGENTS.md: DOCX downloads must be real files generated with the `docx` library) |
-| `clsx` | `^2.1.1` | 2.1.1 | CSS Utility | Conditional `className` string construction |
-| `tailwind-merge` | `^2.6.0` | 2.6.1 | CSS Utility | Merges Tailwind CSS classes without precedence conflicts |
-| `scheduler` | `^0.28.0` | 0.28.0 | React Internal | Cooperative task scheduling for React concurrent features |
+| `react` | `^18.3.1` / `18.3.1` | Production (UI Framework) | Core reactive component architecture for the entire application | `npm install react@^18.3.1` |
+| `react-dom` | `^18.3.1` / `18.3.1` | Production (UI Framework) | DOM rendering engine for React web components | `npm install react-dom@^18.3.1` |
+| `lucide-react` | `^0.475.0` / `0.475.0` | Production (Icons) | Accessible SVG icon system (AGENTS.md: icons from lucide-react only, no emoji as icons) | `npm install lucide-react@^0.475.0` |
+| `canvas-confetti` | `^1.9.4` / `1.9.4` | Production (Visual Effects) | Celebration particles for stage completions and boss wins (AGENTS.md: confetti only for milestones) | `npm install canvas-confetti@^1.9.4` |
+| `lenis` | `^1.3.27` / `1.3.27` | Production (Smooth Scroll) | Smooth scrolling engine; disabled under `prefers-reduced-motion` | `npm install lenis@^1.3.27` |
+| `docx` | `^9.15.0` / `9.15.0` | Production (Document Export) | Generates genuine Office Open XML `.docx` binary files for downloadable revision notes | `npm install docx@^9.15.0` |
+| `clsx` | `^2.1.1` / `2.1.1` | Production (CSS Utility) | Utility for conditionally constructing dynamic `className` strings | `npm install clsx@^2.1.1` |
+| `tailwind-merge` | `^2.6.0` / `2.6.1` | Production (CSS Utility) | Safely merges Tailwind CSS classes without style conflicts or precedence issues | `npm install tailwind-merge@^2.6.0` |
+| `scheduler` | `^0.28.0` / `0.28.0` | Production (React Internal) | Cooperative task scheduling for React concurrent features | `npm install scheduler@^0.28.0` |
 
 ---
 
@@ -74,18 +69,18 @@ These packages are required at runtime. They are listed in `package.json` under 
 
 These packages are used for building, type-checking, and developing. They are listed in `package.json` under `"devDependencies"`.
 
-| Package | Version in `package.json` | Installed Version | Category | Purpose |
+| Package / Tool Name | Version (Manifest / Installed) | Category | Purpose in RevPlay | Installation Method |
 |---|---|---|---|---|
-| `vite` | `^6.0.1` | 6.4.5 | Build Tool | Fast frontend bundler, HMR dev server, and production build |
-| `@vitejs/plugin-react` | `^4.3.4` | 4.7.0 | Build Plugin | Enables React Fast Refresh and JSX transformation in Vite |
-| `typescript` | `^5.6.3` | 5.9.3 | Language | Strict static typing across all components, game logic, and data models |
-| `tailwindcss` | `^3.4.17` | 3.4.19 | CSS Framework | Utility-first CSS framework; token colours defined in `tailwind.config.js` and mapped from CSS variables in `src/index.css` |
-| `postcss` | `^8.4.49` | 8.5.32 | CSS Toolchain | CSS transformation pipeline; configured in `postcss.config.js` |
-| `autoprefixer` | `^10.4.20` | 10.6.2 | CSS Toolchain | Adds vendor prefixes to CSS automatically |
-| `@types/react` | `^18.3.12` | 18.3.31 | Type Definitions | TypeScript definitions for React |
-| `@types/react-dom` | `^18.3.1` | 18.3.7 | Type Definitions | TypeScript definitions for ReactDOM |
-| `@types/node` | `^22.10.1` | 22.20.5 | Type Definitions | TypeScript definitions for Node.js APIs |
-| `@types/canvas-confetti` | `^1.9.0` | 1.9.0 | Type Definitions | TypeScript definitions for canvas-confetti |
+| `vite` | `^6.0.1` / `6.4.5` | Development (Build Tool) | Fast frontend bundler, HMR dev server, and production rollup build | `npm install -D vite@^6.0.1` |
+| `@vitejs/plugin-react` | `^4.3.4` / `4.7.0` | Development (Build Plugin) | Enables React Fast Refresh and JSX transformation in Vite | `npm install -D @vitejs/plugin-react@^4.3.4` |
+| `typescript` | `^5.6.3` / `5.9.3` | Development (Language) | Strict static typing across all components, game logic, and data models | `npm install -D typescript@^5.6.3` |
+| `tailwindcss` | `^3.4.17` / `3.4.19` | Development (CSS Framework) | Utility-first CSS mapped to design tokens (`#070A12`, `#4C84FF`, `#9B6DFF`) in `src/index.css` | `npm install -D tailwindcss@^3.4.17` |
+| `postcss` | `^8.4.49` / `8.5.32` | Development (CSS Toolchain) | CSS transformation pipeline; configured in `postcss.config.js` | `npm install -D postcss@^8.4.49` |
+| `autoprefixer` | `^10.4.20` / `10.6.2` | Development (CSS Toolchain) | PostCSS plugin that adds vendor prefixes to CSS automatically | `npm install -D autoprefixer@10.4.20` |
+| `@types/react` | `^18.3.12` / `18.3.31` | Development (Type Definitions) | TypeScript definitions for React components and hooks | `npm install -D @types/react@^18.3.12` |
+| `@types/react-dom` | `^18.3.1` / `18.3.7` | Development (Type Definitions) | TypeScript definitions for React DOM | `npm install -D @types/react-dom@^18.3.1` |
+| `@types/node` | `^22.10.1` / `22.20.5` | Development (Type Definitions) | TypeScript definitions for Node.js runtimes and APIs | `npm install -D @types/node@^22.10.1` |
+| `@types/canvas-confetti` | `^1.9.0` / `1.9.0` | Development (Type Definitions) | TypeScript definitions for canvas-confetti | `npm install -D @types/canvas-confetti@^1.9.0` |
 
 ### What is NOT installed (and why)
 
